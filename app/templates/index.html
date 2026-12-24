@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GreenGrid Energy | Solar Operations Portal</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <script
+        src="{{ url_for('static', filename='js/script.js') }}"
+        defer>
+    </script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <div class="header-content">
+
+            <div class="brand">
+                <div class="brand-icon">☀</div>
+
+                <div>
+                    <h1>GreenGrid Energy</h1>
+                    <p>Solar Farm Operations & Reliability Portal</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <span class="environment">
+                    TRAINING ENVIRONMENT
+                </span>
+
+                <span class="version">
+                    Version {{ version }}
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="container">
+
+        <!-- WELCOME -->
+
+        <section class="welcome">
+
+            <div>
+                <p class="eyebrow">OPERATIONS OVERVIEW</p>
+
+                <h2>Solar Farm Dashboard</h2>
+
+                <p>
+                    Monitor solar power generation and
+                    facility operational status.
+                </p>
+            </div>
+
+            <div class="health-box">
+                <span class="health-label">
+                    Application Health
+                </span>
+
+                <span
+                    id="app-health"
+                    class="health-status checking"
+                    aria-live="polite">
+                    Checking...
+                </span>
+            </div>
+
+        </section>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="card-icon blue">▦</div>
+
+                <p>Total Solar Facilities</p>
+
+                <h3 id="total-facilities">
+                    {{ summary.total_facilities }}
+                </h3>
+
+                <span>Monitored facilities</span>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="card-icon green">⚡</div>
+
+                <p>Total Power Generation</p>
+
+                <h3>
+                    <span id="total-generation">
+                        {{ summary.total_generation }}
+                    </span>
+
+                    <small>kW</small>
+                </h3>
+
+                <span>Current synthetic generation</span>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="card-icon red">!</div>
+
+                <p>Offline Facilities</p>
+
+                <h3 id="offline-facilities">
+                    {{ summary.offline_facilities }}
+                </h3>
+
+                <span>Facilities requiring attention</span>
+            </div>
+
+        </section>
+
+
+        <!-- SOLAR FACILITIES -->
+
+        <section class="facilities-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Solar Facility Monitoring</h2>
+
+                    <p>
+                        Generation performance and
+                        operational status
+                    </p>
+                </div>
+
+                <span class="facility-count">
+                    {{ facilities | length }} Facilities
+                </span>
+
+            </div>
+
+
+            <div class="facility-grid">
+
+                {% for facility in facilities %}
+
+                {% if facility.target > 0 %}
+                    {% set percentage = ((facility.generation / facility.target) * 100) | round | int %}
+                {% else %}
+                    {% set percentage = 0 %}
+                {% endif %}
+
+                {% set progress_width = [percentage, 100] | min %}
+                {% set progress_width = [progress_width, 0] | max %}
+
+
+                <article class="facility-card">
+
+                    <div class="facility-top">
+
+                        <div class="facility-icon">☀</div>
+
+                        {% if facility.status == "Operational" %}
+
+                        <span class="status-badge operational">
+                            <span class="status-dot"></span>
+                            Operational
+                        </span>
+
+                        {% elif facility.status == "Warning" %}
+
+                        <span class="status-badge warning">
+                            <span class="status-dot"></span>
+                            Warning
+                        </span>
+
+                        {% else %}
+
+                        <span class="status-badge offline">
+                            <span class="status-dot"></span>
+                            Offline
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- FACILITY NAME -->
+
+                    <h3>{{ facility.name }}</h3>
+
+
+                    <!-- CURRENT GENERATION -->
+
+                    <div class="generation-label">
+                        Current Generation
+                    </div>
+
+                    <div class="generation-value">
+                        {{ facility.generation }}
+                        <small>kW</small>
+                    </div>
+
+
+                    <!-- PERFORMANCE -->
+
+                    <div class="progress-info">
+                        <span>Generation Performance</span>
+                        <span>{{ percentage }}%</span>
+                    </div>
+
+
+                    <!-- PROGRESS BAR -->
+
+                    <div class="progress-track">
+
+                        {% if facility.status == "Operational" %}
+
+                        <div
+                            class="progress-bar progress-green"
+                            data-progress="{{ progress_width }}">
+                        </div>
+
+                        {% elif facility.status == "Warning" %}
+
+                        <div
+                            class="progress-bar progress-yellow"
+                            data-progress="{{ progress_width }}">
+                        </div>
+
+                        {% else %}
+
+                        <div
+                            class="progress-bar progress-red"
+                            data-progress="{{ progress_width }}">
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- TARGET -->
+
+                    <div class="facility-footer">
+                        <span>Target Generation</span>
+
+                        <strong>
+                            {{ facility.target }} kW
+                        </strong>
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- APPLICATION INFORMATION -->
+
+        <section class="system-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Application Information</h2>
+
+                    <p>
+                        Service health and deployment details
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="system-grid">
+
+                <div class="system-card">
+                    <p>Application</p>
+
+                    <strong>
+                        GreenGrid Solar Portal
+                    </strong>
+                </div>
+
+
+                <div class="system-card">
+                    <p>Application Version</p>
+
+                    <strong>{{ version }}</strong>
+                </div>
+
+
+                <div class="system-card">
+                    <p>Health Endpoint</p>
+
+                    <strong>/health</strong>
+                </div>
+
+
+                <div class="system-card">
+                    <p>Application Status</p>
+
+                    <strong
+                        id="system-health"
+                        aria-live="polite">
+                        Checking...
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>
+            GreenGrid Energy |
+            Solar Farm Operations and Reliability Portal
+        </p>
+
+        <p>
+            Cloud Infrastructure Mini Capstone Project
+        </p>
+
+    </footer>
+
+</body>
+</html>
