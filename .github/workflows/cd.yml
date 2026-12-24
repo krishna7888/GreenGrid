@@ -1,0 +1,33 @@
+name: GreenGrid CD Pipeline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-runner:
+    name: Verify GreenGrid EC2 Runner
+
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - greengrid-deploy
+
+    steps:
+      - name: Verify Runner Connection
+        run: |
+          echo "GreenGrid runner connected successfully"
+
+      - name: Verify Application Health
+        run: |
+          curl --fail --silent --show-error \
+            --retry 5 \
+            --retry-delay 3 \
+            http://127.0.0.1/health
+
+      - name: Deployment Readiness
+        run: |
+          echo "GreenGrid EC2 runner is ready"
