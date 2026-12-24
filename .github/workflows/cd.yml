@@ -31,7 +31,8 @@ jobs:
           pip install -r app/requirements.txt
 
       - name: Run Tests
-        run: python -m pytest tests/ -v
+        run: |
+          python -m pytest tests/ -v
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -81,7 +82,4 @@ jobs:
 
       - name: Verify Application Health
         run: |
-          curl --fail --silent --show-error \
-            --retry 5 \
-            --retry-delay 3 \
-            http://127.0.0.1/healthgit status
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 http://127.0.0.1/health
